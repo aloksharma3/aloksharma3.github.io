@@ -1,5 +1,5 @@
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
+import { motion } from "framer-motion";
+import { useRef, useState, useEffect } from "react";
 
 const fade = (delay = 0) => ({
   initial: { opacity: 0, y: 24 },
@@ -7,9 +7,22 @@ const fade = (delay = 0) => ({
   transition: { duration: 0.9, delay, ease: [0.25, 0.1, 0.25, 1] },
 });
 
+function useInView(ref) {
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) { setInView(true); observer.disconnect(); } },
+      { rootMargin: "-80px" }
+    );
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [ref]);
+  return inView;
+}
+
 function Reveal({ children, delay = 0, y = 24 }) {
   const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
+  const inView = useInView(ref);
   return (
     <motion.div ref={ref}
       initial={{ opacity: 0, y }}
